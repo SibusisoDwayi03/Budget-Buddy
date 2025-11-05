@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CPUT Budget Buddy - Prototype</title>
+<style>
+:root{
+  --bg:#0f1724; --card:#0b1220; --accent:#6EE7B7; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+  --glass-2: rgba(255,255,255,0.02); --danger:#fb7185;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#071025 0%, #071826 100%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.app{width:375px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;box-shadow:0 10px 30px rgba(2,6,23,0.7);overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+.header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#022;box-shadow:0 6px 20px rgba(100,150,120,0.08)}
+.title{font-size:16px;font-weight:600}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.container{padding:20px}
+.card{background:var(--card);padding:14px;border-radius:12px;margin-bottom:12px;border:1px solid var(--glass)}
+.h1{font-size:18px;font-weight:700;margin:6px 0 10px}
+.small{font-size:13px;color:var(--muted)}
+
+/* Dashboard layout */
+.row{display:flex;gap:12px}
+.col{flex:1}
+.kpi{display:flex;align-items:center;justify-content:space-between}
+.kpi .left{}
+.kpi .right{font-weight:700;font-size:18px}
+.progress{height:10px;background:var(--glass-2);border-radius:999px;margin-top:8px;overflow:hidden}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#60a5fa);width:35%}
+
+/* buttons */
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#022;font-weight:600;border:none;cursor:pointer}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px}
+.input, .select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+.row-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+
+/* bottom nav */
+.nav{display:flex;gap:6px;padding:12px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));justify-content:space-around}
+.nav button{background:transparent;border:none;color:var(--muted);font-weight:600;cursor:pointer}
+
+/* small screens */
+.footer-note{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* responsive */
+@media (max-width:420px){.app{width:92vw}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">BB</div>
+      <div>
+        <div class="title">CPUT Budget Buddy</div>
+        <div class="sub">Prototype — Interactive Demo</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+     <!-- <div class="small">User: Demo Student</div>
+      <div class="small">Campus: District Six</div>  -->
+    </div>
+  </div>
+
+  <!-- screens container -->
+  <div class="container" id="screen-container">
+
+    <!-- LOGIN SCREEN -->
+    <div class="screen" id="screen-login">
+      <div class="card">
+        <div style="text-align:center">
+          <h2 class="h1">Welcome back</h2>
+          <div class="small">Sign in to view your dashboard</div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="field">
+          <label class="small">Email</label>
+          <input class="input" id="login-email" placeholder="you@student.cput.ac.za" value="demo@student.cput.ac.za">
+        </div>
+        <div class="field">
+          <label class="small">Password</label>
+          <input class="input" id="login-pass" placeholder="••••••••" type="password" value="demo">
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px;justify-content:space-between">
+          <button class="btn" onclick="go('dashboard')">Sign in</button>
+          <button class="btn-ghost" onclick="go('signup')">Create account</button>
+        </div>
+      </div>
+      <div class="card small">
+        <strong>Tip:</strong> Use the demo account to explore the prototype. Try adding expenses and setting a savings goal.
+      </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div class="screen" id="screen-dashboard" style="display:none">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="small">Available Balance</div>
+            <div class="kpi"><div class="left"><div class="h1">R 1,250.00</div><div class="small">Budget remaining this month</div></div><div class="right">+R 450</div></div>
+          </div>
+          <div>
+            <button class="btn" onclick="go('add')">+ New</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="small">Savings Goal</div>
+        <div class="kpi">
+          <div class="left"><strong>Textbook Fund</strong><div class="small">Target R1,500</div></div>
+          <div class="right">35%</div>
+        </div>
+        <div class="progress"><i style="width:35%"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="align-items:center">
+          <div class="col">
+            <div class="small">This month's spending</div>
+            <div class="h1">R 4,320</div>
+            <div class="small">Categories: Groceries, Transport, Data</div>
+          </div>
+          <div style="width:120px">
+            <div class="small">Spending breakdown</div>
+            <div style="height:70px;display:flex;align-items:center;justify-content:center">
+              <!-- simple SVG donut -->
+              <svg width="80" height="80" viewBox="0 0 42 42" class="donut">
+                <circle r="15" cx="21" cy="21" fill="transparent" stroke="#1e293b" stroke-width="10"></circle>
+                <circle r="15" cx="21" cy="21" fill="transparent" stroke="#60a5fa" stroke-width="10" stroke-dasharray="40 60" stroke-linecap="round" transform="rotate(-90 21 21)"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="small">Recent Transactions</div>
+        <div class="list" id="tx-list">
+          <!-- transactions populated by JS -->
+        </div>
+      </div>
+
+      <div class="card small">
+        Quick actions: add an expense, set a goal, or view detailed reports.
+      </div>
+    </div>
+
+    <!-- ADD EXPENSE SCREEN -->
+    <div class="screen" id="screen-add" style="display:none">
+      <div class="card">
+        <div class="h1">Add Transaction</div>
+        <div class="field">
+          <label class="small">Type</label>
+          <select class="select" id="add-type"><option>Expense</option><option>Income</option></select>
+        </div>
+        <div class="field">
+          <label class="small">Amount (R)</label>
+          <input class="input" id="add-amount" type="number" placeholder="e.g., 120.00">
+        </div>
+        <div class="field">
+          <label class="small">Category</label>
+          <select class="select" id="add-category">
+            <option>Groceries</option><option>Transport</option><option>Tuition</option><option>Data/Airtime</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="small">Note (optional)</label>
+          <input class="input" id="add-note" placeholder="e.g., lunch, bus fare">
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="saveTx()">Save</button>
+          <button class="btn-ghost" onclick="go('dashboard')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOAL SCREEN -->
+    <div class="screen" id="screen-goal" style="display:none">
+      <div class="card">
+        <div class="h1">Set Savings Goal</div>
+        <div class="field">
+          <label class="small">Goal name</label>
+          <input class="input" id="goal-name" placeholder="e.g., Textbook Fund">
+        </div>
+        <div class="field">
+          <label class="small">Target amount (R)</label>
+          <input class="input" id="goal-target" type="number" placeholder="e.g., 1500">
+        </div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="saveGoal()">Create Goal</button>
+          <button class="btn-ghost" onclick="go('dashboard')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS SCREEN -->
+    <div class="screen" id="screen-reports" style="display:none">
+      <div class="card">
+        <div class="h1">Reports & Insights</div>
+        <div class="small">Monthly summary and tips</div>
+        <div style="height:12px"></div>
+        <div class="card">
+          <div class="small">Top spending categories</div>
+          <div class="list">
+            <div class="item"><div>Groceries</div><div>R 1,540</div></div>
+            <div class="item"><div>Transport</div><div>R 980</div></div>
+            <div class="item"><div>Data/Airtime</div><div>R 420</div></div>
+          </div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="card">
+          <div class="small">Tip of the month</div>
+          <div>Set aside R50 weekly towards your textbook fund — small, consistent deposits add up.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNUP SCREEN -->
+    <div class="screen" id="screen-signup" style="display:none">
+      <div class="card">
+        <div class="h1">Create an account</div>
+        <div class="field"><label class="small">Full name</label><input class="input" id="su-name"></div>
+        <div class="field"><label class="small">Student email</label><input class="input" id="su-email"></div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="doSignup()">Create</button>
+          <button class="btn-ghost" onclick="go('login')">Back</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <button onclick="go('dashboard')">Dashboard</button>
+    <button onclick="go('add')">Add</button>
+    <button onclick="go('goal')">Goals</button>
+    <button onclick="go('reports')">Reports</button>
+    <button onclick="go('login')">Sign out</button>
+  </div>
+
+  <div class="footer-note">This is a Prototype for my Demonstration - By Sibusiso</div>
+</div>
+
+<script>
+// Simple in-memory storage (localStorage)
+let state = {
+  tx: [
+    {id:1,type:'Expense',amount:120,category:'Groceries',note:'Lunch',date: new Date().toLocaleDateString()},
+    {id:2,type:'Expense',amount:50,category:'Transport',note:'Bus',date: new Date().toLocaleDateString()},
+    {id:3,type:'Income',amount:1500,category:'Part-time job',note:'Pay',date: new Date().toLocaleDateString()},
+  ],
+  goals: [{id:1,name:'Textbook Fund',target:1500,progress:525}]
+};
+
+function saveState(){ localStorage.setItem('bb_state', JSON.stringify(state)); }
+function loadState(){ let s = localStorage.getItem('bb_state'); if(s) state = JSON.parse(s); }
+
+function go(screen){
+  const screens = document.querySelectorAll('.screen');
+  screens.forEach(s=> s.style.display='none');
+  document.getElementById('screen-'+screen).style.display='block';
+  if(screen==='dashboard') renderDashboard();
+  if(screen==='reports') renderReports();
+  if(screen==='add') { /* focus amount */ document.getElementById('add-amount').focus(); }
+}
+
+function renderDashboard(){
+  // update available balance = sum incomes - sum expenses
+  let income = state.tx.filter(t=> t.type==='Income').reduce((a,b)=> a+Number(b.amount),0);
+  let expense = state.tx.filter(t=> t.type==='Expense').reduce((a,b)=> a+Number(b.amount),0);
+  let avail = income - expense + 200; // demo adjust
+  // update dom
+  const kpiH1 = document.querySelector('#screen-dashboard .h1');
+  if(kpiH1) kpiH1.innerText = 'R '+avail.toFixed(2);
+  // render tx list
+  const list = document.getElementById('tx-list');
+  if(list){
+    list.innerHTML='';
+    state.tx.slice().reverse().forEach(t=> {
+      const div = document.createElement('div');
+      div.className='item';
+      div.innerHTML = `<div><strong>${t.category}</strong><div class="small">${t.note} • ${t.date}</div></div><div>${t.type==='Expense'?'-':'+'}R ${Number(t.amount).toFixed(2)}</div>`;
+      list.appendChild(div);
+    });
+  }
+  // render savings progress
+  if(state.goals.length){
+    const g = state.goals[0];
+    const pct = Math.min(100, Math.round((g.progress/g.target)*100));
+    const prog = document.querySelector('#screen-dashboard .progress i');
+    if(prog) prog.style.width = pct + '%';
+    const right = document.querySelector('#screen-dashboard .kpi .right');
+    if(right) right.innerText = pct + '%';
+    const leftStrong = document.querySelector('#screen-dashboard .kpi .left strong');
+    if(leftStrong) leftStrong.innerText = g.name;
+    const leftSmall = document.querySelector('#screen-dashboard .kpi .left .small');
+    if(leftSmall) leftSmall.innerText = 'Target R'+g.target;
+  }
+  saveState();
+}
+
+function saveTx(){
+  const type = document.getElementById('add-type').value;
+  const amount = Number(document.getElementById('add-amount').value || 0);
+  const category = document.getElementById('add-category').value;
+  const note = document.getElementById('add-note').value || '';
+  if(!amount || amount<=0){ alert('Please enter a valid amount'); return; }
+  const id = Date.now();
+  state.tx.push({id,type,amount,category,note,date:new Date().toLocaleDateString()});
+  saveState();
+  go('dashboard');
+}
+
+function saveGoal(){
+  const name = document.getElementById('goal-name').value || 'My goal';
+  const target = Number(document.getElementById('goal-target').value || 0);
+  if(!target || target<=0){ alert('Please enter a valid target amount'); return; }
+  state.goals.push({id:Date.now(),name,target,progress:0});
+  saveState();
+  go('dashboard');
+}
+
+function renderReports(){
+  // basic placeholder, uses tx aggregation
+  // Could compute categories summary
+}
+
+function doSignup(){
+  alert('Account created (demo). Signing in...');
+  go('dashboard');
+}
+
+window.addEventListener('load', ()=>{ loadState(); renderDashboard(); });
+</script>
+</body>
+</html>
